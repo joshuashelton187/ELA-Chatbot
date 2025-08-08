@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lesson Plan Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        #chat-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        #chat-box {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            border-bottom: 1px solid #ccc;
+        }
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .user-message {
+            background: #d1e7dd;
+            align-self: flex-end;
+        }
+        .bot-message {
+            background: #f8d7da;
+        }
+        #input-area {
+            display: flex;
+            padding: 10px;
+            background: #eee;
+        }
+        #user-input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            outline: none;
+        }
+        #send-btn {
+            padding: 10px 20px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-left: 5px;
+            cursor: pointer;
+        }
+        #send-btn:hover {
+            background: #0b5ed7;
+        }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div id="chat-box"></div>
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="Ask 'What did I miss on 8/20 in Period B?'">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzzpeH-jAoIZp8JpmXLlekXweb1nCqcicgJlMKjtUXfbS7pAaTXm8jYvevxWBawyrGn/exec";
+
+        const chatBox = document.getElementById("chat-box");
+        const userInput = document.getElementById("user-input");
+        const sendBtn = document.getElementById("send-btn");
+
+        function appendMessage(text, sender) {
+            const message = document.createElement("div");
+            message.classList.add("message");
+            message.classList.add(sender === "user" ? "user-message" : "bot-message");
+            message.textContent = text;
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const question = userInput.value.trim();
+            if (!question) return;
+
+            appendMessage(question, "user");
+            userInput.value = "";
+
+            try {
+                const response = await fetch(API_URL + "?q=" + encodeURIComponent(question));
+                if (!response.ok) throw new Error("Network response was not ok");
+                const data = await response.json();
+
+                appendMessage(data.answer || "Sorry, I couldn't find that.", "bot");
+            } catch (error) {
+                appendMessage("Error: Could not fetch answer. Check your internet or API link.", "bot");
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        userInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
